@@ -16,7 +16,7 @@ const MAX_INPUT_PIXELS = 80_000_000;
 const FULL_EDGE = 2000;
 const THUMB_EDGE = 480;
 
-const IP_LIMIT = 40; // photos per IP per window
+const IP_LIMIT = 100; // photos per IP per window
 const IP_WINDOW_MS = 10 * 60_000;
 const GALLERY_CAP = 600; // hard backstop on photos stored per gallery
 

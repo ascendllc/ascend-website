@@ -1,7 +1,8 @@
 import type { APIRoute } from "astro";
 import { get } from "@vercel/blob";
+import { Zip, ZipPassThrough } from "fflate";
 import { getGallery, photoNumbers } from "../../../data/photo-galleries";
-import { UPLOAD_ID, uploadFullPath, uploadThumbPath } from "../../../lib/gallery-uploads";
+import { UPLOAD_ID, listUploads, uploadFullPath, uploadThumbPath } from "../../../lib/gallery-uploads";
 
 export const prerender = false;
 
@@ -15,6 +16,11 @@ export const GET: APIRoute = async ({ params, request, url }) => {
 	const parts = (params.path ?? "").split("/");
 	const gallery = getGallery(parts[0]);
 	if (!gallery) return new Response("Not found", { status: 404 });
+
+	// Galleries filled through /upload have no prebuilt zip, so build one on the fly from every uploaded photo.
+	if (parts.length === 2 && parts[1] === "zip" && gallery.acceptsUploads && gallery.zipBytes === 0) {
+		return zipOfUploads(gallery);
+	}
 
 	let blobPath: string;
 	let contentType = "image/jpeg";
@@ -62,3 +68,55 @@ export const GET: APIRoute = async ({ params, request, url }) => {
 		return new Response("Not found", { status: 404 });
 	}
 };
+
+// Streams a zip of every uploaded photo, one photo at a time, so memory stays small.
+// JPEGs are already compressed, so the files are stored rather than deflated.
+async function zipOfUploads(gallery: NonNullable<ReturnType<typeof getGallery>>) {
+	const ids = await listUploads(gallery);
+	if (ids.length === 0) return new Response("No photos yet", { status: 404 });
+
+	const zip = new Zip();
+	let controllerRef: ReadableStreamDefaultController<Uint8Array>;
+	zip.ondata = (err, chunk, final) => {
+		if (err) controllerRef.error(err);
+		else {
+			controllerRef.enqueue(chunk);
+			if (final) controllerRef.close();
+		}
+	};
+
+	let next = 0;
+	const width = Math.max(3, String(ids.length).length);
+	const stream = new ReadableStream<Uint8Array>({
+		start(controller) {
+			controllerRef = controller;
+		},
+		async pull() {
+			if (next >= ids.length) return;
+			const id = ids[next];
+			const name = `${gallery.filePrefix}-${String(next + 1).padStart(width, "0")}.jpg`;
+			next += 1;
+			try {
+				const result = await get(uploadFullPath(gallery, id), { access: "private" });
+				if (result && result.statusCode === 200) {
+					const file = new ZipPassThrough(name);
+					zip.add(file);
+					file.push(new Uint8Array(await new Response(result.stream).arrayBuffer()), true);
+				}
+			} catch (error) {
+				console.error("[photos] could not add photo to zip:", error);
+			}
+			if (next >= ids.length) zip.end();
+		},
+	});
+
+	return new Response(stream, {
+		headers: {
+			"Content-Type": "application/zip",
+			"Content-Disposition": `attachment; filename="${gallery.zipName}"`,
+			"Cache-Control": "private, no-store",
+			"X-Content-Type-Options": "nosniff",
+			"X-Robots-Tag": "noindex, nofollow",
+		},
+	});
+}

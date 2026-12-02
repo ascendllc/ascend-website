@@ -13,7 +13,7 @@ const cards = await Promise.all(
 	galleries.map(async (g) => {
 		const uploads = await listUploads(g);
 		const cover = g.count > 0 ? fileUrl(g, "thumb", "01") : uploads[0] ? uploadUrl(g, "thumb", uploads[0]) : null;
-		return { g, total: g.count + uploads.length, cover, hasZip: g.count > 0 && g.zipBytes > 0 };
+		return { g, total: g.count + uploads.length, cover, hasZip: (g.count > 0 && g.zipBytes > 0) || (g.acceptsUploads === true && uploads.length > 0) };
 	}),
 );
 
@@ -61,7 +61,7 @@ const Download = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 								</a>
 								{
 									hasZip && (
-										<a href={zipUrl(g)} class="inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90" set:html={`${Download} Download all photos (${formatBytes(g.zipBytes)})`} />
+										<a href={zipUrl(g)} class="inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90" set:html={`${Download} ${g.zipBytes > 0 ? `Download all photos (${formatBytes(g.zipBytes)})` : "Download all photos (zip)"}`} />
 									)
 								}
 							</div>
