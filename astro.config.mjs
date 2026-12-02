@@ -17,6 +17,7 @@ const noindexPages = new Set([
   '/brandrise/intake',
   '/privacy-policy',
   '/terms-and-conditions',
+  '/upload',
 ]);
 
 // https://astro.build/config

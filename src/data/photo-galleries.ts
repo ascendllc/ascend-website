@@ -20,6 +20,8 @@ export interface Gallery {
 	zipBytes: number;
 	/** One caption per photo, in order. Written from the photos themselves, so they describe and never name anyone. */
 	captions: string[];
+	/** True when visitors can add photos to this gallery from /upload (they land in `<blobPrefix>/uploads/`). */
+	acceptsUploads?: boolean;
 }
 
 /** Shown after every caption in the viewer. */
@@ -70,6 +72,7 @@ export const galleries: Gallery[] = [
 		zipName: "Andy-Lizzie-Christmas-2026.zip",
 		zipBytes: 0,
 		captions: [],
+		acceptsUploads: true,
 	},
 	{
 		slug: "kath-owen-christmas-2026",
@@ -82,6 +85,7 @@ export const galleries: Gallery[] = [
 		zipName: "Kath-Owen-Christmas-2026.zip",
 		zipBytes: 0,
 		captions: [],
+		acceptsUploads: true,
 	},
 	{
 		slug: "beccy-brad-christmas-2026",
@@ -94,6 +98,7 @@ export const galleries: Gallery[] = [
 		zipName: "Beccy-Brad-Christmas-2026.zip",
 		zipBytes: 0,
 		captions: [],
+		acceptsUploads: true,
 	},
 	{
 		slug: "ed-fuzz-christmas-2026",
@@ -106,6 +111,7 @@ export const galleries: Gallery[] = [
 		zipName: "Ed-Fuzz-Christmas-2026.zip",
 		zipBytes: 0,
 		captions: [],
+		acceptsUploads: true,
 	},
 ];
 

@@ -2,6 +2,7 @@
 import Layout from "../../../layouts/Layout.astro";
 import PhotoHero from "../../../components/PhotoHero.astro";
 import { getGallery, photoNumbers, fileUrl, zipUrl, formatBytes, captionDisclaimer } from "../../../data/photo-galleries";
+import { listUploads, uploadUrl } from "../../../lib/gallery-uploads";
 
 export const prerender = false;
 
@@ -13,13 +14,22 @@ if (!gallery) {
 Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
 
 const numbers = photoNumbers(gallery);
-const photos = numbers.map((n, i) => ({
-	n,
-	caption: gallery.captions[i] ?? "",
-	thumb: fileUrl(gallery, "thumb", n),
-	full: fileUrl(gallery, "full", n),
-	download: `${fileUrl(gallery, "original", n)}?download=1`,
-}));
+const uploadIds = await listUploads(gallery);
+const photos = [
+	...numbers.map((n, i) => ({
+		caption: gallery.captions[i] ?? "",
+		thumb: fileUrl(gallery, "thumb", n),
+		full: fileUrl(gallery, "full", n),
+		download: `${fileUrl(gallery, "original", n)}?download=1`,
+	})),
+	...uploadIds.map((id) => ({
+		caption: "",
+		thumb: uploadUrl(gallery, "thumb", id),
+		full: uploadUrl(gallery, "full", id),
+		download: `${uploadUrl(gallery, "full", id)}?download=1`,
+	})),
+];
+const hasZip = gallery.count > 0 && gallery.zipBytes > 0;
 
 const Download = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>`;
 ---
@@ -37,8 +47,9 @@ const Download = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 					<p class="mb-3 text-xs font-bold tracking-widest text-orange-400 uppercase">{photos.length > 0 ? `${photos.length} photos` : "Coming soon"}</p>
 					<h1 class="text-3xl text-white md:text-4xl">{gallery.title}</h1>
 					<p class="mt-3 text-white/70">{photos.length > 0 ? "Select a photo to view it larger. Use the arrow keys or swipe to move between photos." : "The photos for this gallery will be added soon. Check back shortly."}</p>
+					{gallery.acceptsUploads && <p class="mt-2 text-sm text-white/70">Have photos to add? <a href="/upload" class="font-semibold text-white underline underline-offset-2 hover:text-orange-300">Upload them here</a>.</p>}
 				</div>
-				{photos.length > 0 && <a href={zipUrl(gallery)} class="inline-flex w-fit shrink-0 items-center gap-2 rounded-sm bg-accent px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90" set:html={`${Download} Download all photos (${formatBytes(gallery.zipBytes)})`} />}
+				{hasZip && <a href={zipUrl(gallery)} class="inline-flex w-fit shrink-0 items-center gap-2 rounded-sm bg-accent px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90" set:html={`${Download} Download all photos (${formatBytes(gallery.zipBytes)})`} />}
 			</div>
 		</div>
 	</PhotoHero>
@@ -89,9 +100,9 @@ const Download = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 					<div class="px-4 pt-3 pb-4 text-center">
 						<p class="mx-auto min-h-[2.75rem] max-w-2xl text-sm leading-relaxed text-white/90 md:text-base">
 							<span id="viewer-caption"></span>
-							<span class="text-xs whitespace-nowrap text-white/55 italic">{captionDisclaimer}</span>
+							<span id="viewer-disclaimer" class="text-xs whitespace-nowrap text-white/55 italic">{captionDisclaimer}</span>
 						</p>
-						<p class="mt-2 text-xs text-white/40">Downloads are the full-resolution originals.</p>
+						<p class="mt-2 text-xs text-white/40">Downloads are the full-size photos.</p>
 					</div>
 				</div>
 			</dialog>
@@ -103,6 +114,7 @@ const Download = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 					var count = document.getElementById("viewer-count");
 					var dl = document.getElementById("viewer-download");
 					var caption = document.getElementById("viewer-caption");
+						var disclaimer = document.getElementById("viewer-disclaimer");
 					var current = 0;
 
 					function show(i) {
@@ -111,6 +123,7 @@ const Download = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 						img.src = p.full;
 						img.alt = p.caption || title + ", photo " + (current + 1);
 						caption.textContent = p.caption;
+							disclaimer.hidden = !p.caption;
 						count.textContent = "Photo " + (current + 1) + " of " + photos.length;
 						dl.href = p.download;
 						// Warm the neighbours so flicking through feels instant.

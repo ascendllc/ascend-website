@@ -1,0 +1,297 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PhotoHero from "../components/PhotoHero.astro";
+import { galleries } from "../data/photo-galleries";
+
+// Public upload page for the private photo galleries. Each upload is saved into the gallery the
+// visitor picks (see src/pages/api/photos/upload.ts) and appears on that gallery's page.
+const targets = galleries.filter((g) => g.acceptsUploads);
+---
+
+<Layout title="Upload Photos | Ascend Consulting" description="Upload photos to Ascend's private and secured server." noindex>
+	<PhotoHero class="py-16 md:py-20">
+		<div class="container mx-auto max-w-3xl px-6 md:px-12">
+			<p class="mb-4 text-xs font-bold tracking-widest text-orange-400 uppercase">Ascend Photos</p>
+			<h1 class="mb-4 text-4xl text-white md:text-5xl">Upload Your Photos</h1>
+			<p class="max-w-2xl text-lg leading-relaxed text-white/75">Please utilize this portal to upload photos to Ascend's private and secured server.</p>
+		</div>
+	</PhotoHero>
+
+	<section class="bg-gray-50 py-12 md:py-16">
+		<div class="container mx-auto max-w-3xl px-6 md:px-12">
+			<form id="upload-form" class="rounded-sm border border-gray-200 bg-white p-6 shadow-sm md:p-8" novalidate>
+				<div class="mb-6">
+					<label for="gallery" class="mb-2 block text-sm font-semibold text-primary">Which gallery are these photos for? <span class="text-accent" aria-hidden="true">*</span></label>
+					<select id="gallery" name="gallery" required class="w-full rounded-sm border border-gray-300 bg-white px-4 py-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+						<option value="" selected disabled>Choose a gallery...</option>
+						{targets.map((g) => <option value={g.slug}>{g.title}</option>)}
+					</select>
+				</div>
+
+				<div class="relative">
+					<label for="photo-input" id="file-drop" class="block cursor-pointer rounded-sm border-2 border-dashed border-primary/40 bg-muted px-6 py-10 text-center transition-colors hover:border-accent hover:bg-white [&.is-dragging]:border-accent [&.is-dragging]:bg-white">
+						<span class="mb-1 block text-lg font-bold text-primary">Choose photos</span>
+						<span class="text-sm text-gray-600">or drag them here &middot; JPG, PNG, or WebP &middot; up to 10 at a time</span>
+					</label>
+					<input id="photo-input" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple class="absolute h-px w-px opacity-0" />
+				</div>
+
+				<ul id="file-list" class="mt-4 flex flex-col gap-2" aria-live="polite"></ul>
+
+				<div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+					<label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+				</div>
+
+				<label class="mt-6 mb-4 flex items-start gap-3 text-sm text-gray-600">
+					<input type="checkbox" id="consent" name="consent" checked class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-primary)]" />
+					<span>I confirm I have the rights to the photos I'm uploading.</span>
+				</label>
+
+				<p id="form-error" class="mb-4 text-sm font-bold text-accent" role="alert" hidden></p>
+
+				<button type="submit" id="submit-btn" class="block w-full rounded-sm bg-accent px-6 py-3.5 font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" disabled>Upload photos</button>
+			</form>
+
+			<div id="result" class="rounded-sm border-t-4 border-green-600 bg-white p-8 text-center shadow-sm" role="status" tabindex="-1" hidden>
+				<h2 id="result-title" class="mb-2 text-2xl text-primary"></h2>
+				<p id="result-body" class="text-gray-600"></p>
+				<ul id="result-failures" class="mx-auto mt-4 max-w-md list-disc pl-5 text-left text-sm text-accent" hidden></ul>
+				<button type="button" id="upload-more" class="mt-6 inline-flex items-center rounded-sm border border-primary/30 px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/5">Upload more photos</button>
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<script>
+	import { initBotId } from "botid/client/core";
+
+	// The BotID challenge script is only served on Vercel, so skip it on the local dev server.
+	if (!import.meta.env.DEV) {
+		initBotId({ protect: [{ path: "/api/photos/upload", method: "POST" }] });
+	}
+
+	const MAX_FILES = 10;
+	const MAX_RAW_BYTES = 40 * 1024 * 1024;
+	const MAX_EDGE = 2000;
+	const MAX_UPLOAD_BYTES = 3.8 * 1024 * 1024;
+
+	const form = document.getElementById("upload-form") as HTMLFormElement;
+	const input = document.getElementById("photo-input") as HTMLInputElement;
+	const drop = document.getElementById("file-drop") as HTMLLabelElement;
+	const list = document.getElementById("file-list") as HTMLUListElement;
+	const gallerySelect = document.getElementById("gallery") as HTMLSelectElement;
+	const consent = document.getElementById("consent") as HTMLInputElement;
+	const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement;
+	const errorEl = document.getElementById("form-error") as HTMLParagraphElement;
+	const result = document.getElementById("result") as HTMLDivElement;
+	const resultTitle = document.getElementById("result-title") as HTMLHeadingElement;
+	const resultBody = document.getElementById("result-body") as HTMLParagraphElement;
+	const resultFailures = document.getElementById("result-failures") as HTMLUListElement;
+	const uploadMore = document.getElementById("upload-more") as HTMLButtonElement;
+	const trap = form.querySelector<HTMLInputElement>('input[name="website"]')!;
+
+	let files: File[] = [];
+	let busy = false;
+
+	function showError(message: string) {
+		errorEl.textContent = message;
+		errorEl.hidden = !message;
+	}
+
+	function refresh() {
+		list.textContent = "";
+		for (const [index, file] of files.entries()) {
+			const li = document.createElement("li");
+			li.className = "flex justify-between gap-4 rounded-sm border border-gray-200 bg-white px-3.5 py-2 text-sm";
+			const name = document.createElement("span");
+			name.className = "truncate";
+			name.textContent = file.name;
+			const remove = document.createElement("button");
+			remove.type = "button";
+			remove.className = "shrink-0 font-bold text-accent";
+			remove.textContent = "Remove";
+			remove.setAttribute("aria-label", `Remove ${file.name}`);
+			remove.addEventListener("click", () => {
+				files.splice(index, 1);
+				refresh();
+			});
+			li.append(name, remove);
+			list.append(li);
+		}
+		submitBtn.disabled = busy || files.length === 0;
+	}
+
+	function addFiles(incoming: FileList | File[]) {
+		showError("");
+		for (const file of Array.from(incoming)) {
+			if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
+				showError(`"${file.name}" isn't a photo, so it was skipped.`);
+				continue;
+			}
+			if (file.size > MAX_RAW_BYTES) {
+				showError(`"${file.name}" is too large (limit 40 MB), so it was skipped.`);
+				continue;
+			}
+			if (files.length >= MAX_FILES) {
+				showError(`You can upload up to ${MAX_FILES} photos at a time.`);
+				break;
+			}
+			files.push(file);
+		}
+		refresh();
+	}
+
+	input.addEventListener("change", () => {
+		if (input.files) addFiles(input.files);
+		input.value = "";
+	});
+
+	for (const type of ["dragenter", "dragover"]) {
+		drop.addEventListener(type, (event) => {
+			event.preventDefault();
+			drop.classList.add("is-dragging");
+		});
+	}
+	for (const type of ["dragleave", "drop"]) {
+		drop.addEventListener(type, () => drop.classList.remove("is-dragging"));
+	}
+	drop.addEventListener("drop", (event) => {
+		event.preventDefault();
+		if (event.dataTransfer?.files) addFiles(event.dataTransfer.files);
+	});
+
+	function loadImage(file: File) {
+		return new Promise<HTMLImageElement>((resolve, reject) => {
+			const url = URL.createObjectURL(file);
+			const img = new Image();
+			img.onload = () => {
+				URL.revokeObjectURL(url);
+				resolve(img);
+			};
+			img.onerror = () => {
+				URL.revokeObjectURL(url);
+				reject(new Error("unreadable"));
+			};
+			img.src = url;
+		});
+	}
+
+	// Resizing in the browser keeps uploads small and drops EXIF data (including GPS location).
+	async function prepare(file: File): Promise<Blob> {
+		const img = await loadImage(file);
+		const scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+		canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+		const ctx = canvas.getContext("2d");
+		if (!ctx) throw new Error("unreadable");
+		ctx.fillStyle = "#fff";
+		ctx.fillRect(0, 0, canvas.width, canvas.height);
+		ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+		for (const quality of [0.85, 0.75, 0.6, 0.45]) {
+			const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+			if (blob && blob.size <= MAX_UPLOAD_BYTES) return blob;
+		}
+		throw new Error("too-large");
+	}
+
+	async function uploadOne(file: File, gallery: string): Promise<string | null> {
+		let blob: Blob;
+		try {
+			blob = await prepare(file);
+		} catch (error) {
+			return (error as Error).message === "too-large"
+				? "This photo is too large to upload."
+				: "We couldn't read this photo. Try saving it as a JPG or PNG.";
+		}
+
+		const body = new FormData();
+		body.append("photo", blob, "photo.jpg");
+		body.append("gallery", gallery);
+		body.append("consent", "yes");
+		body.append("website", trap.value);
+
+		try {
+			const res = await fetch("/api/photos/upload", { method: "POST", body });
+			if (res.ok) return null;
+			const data = await res.json().catch(() => ({}));
+			if (res.status === 403) return "We couldn't verify this upload came from a person. Please refresh and try again.";
+			return data.error ?? "The upload failed. Please try again.";
+		} catch {
+			return "The connection dropped. Please try again.";
+		}
+	}
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		if (busy || files.length === 0) return;
+		if (!gallerySelect.value) {
+			showError("Please choose which gallery these photos are for.");
+			gallerySelect.focus();
+			return;
+		}
+		if (!consent.checked) {
+			showError("Please check the box to confirm you have the rights to these photos.");
+			consent.focus();
+			return;
+		}
+
+		showError("");
+		busy = true;
+		submitBtn.disabled = true;
+		const gallery = gallerySelect.value;
+		const galleryTitle = gallerySelect.selectedOptions[0]?.textContent ?? "the gallery";
+		const total = files.length;
+		const failures: { name: string; reason: string }[] = [];
+		let uploaded = 0;
+
+		for (const [index, file] of files.entries()) {
+			submitBtn.textContent = `Uploading ${index + 1} of ${total}...`;
+			const failure = await uploadOne(file, gallery);
+			if (failure) failures.push({ name: file.name, reason: failure });
+			else uploaded += 1;
+		}
+
+		busy = false;
+		submitBtn.textContent = "Upload photos";
+
+		if (uploaded > 0) {
+			resultTitle.textContent = "Thank you!";
+			resultBody.textContent =
+				failures.length > 0
+					? `${uploaded} of ${total} photos were added to "${galleryTitle}". The rest didn't go through:`
+					: uploaded === 1
+						? `Your photo was uploaded and added to "${galleryTitle}".`
+						: `All ${uploaded} of your photos were uploaded and added to "${galleryTitle}".`;
+		} else {
+			resultTitle.textContent = "Sorry, that didn't work";
+			resultBody.textContent = "None of your photos could be uploaded:";
+		}
+
+		resultFailures.textContent = "";
+		for (const failure of failures) {
+			const li = document.createElement("li");
+			li.textContent = `${failure.name}: ${failure.reason}`;
+			resultFailures.append(li);
+		}
+		resultFailures.hidden = failures.length === 0;
+
+		files = files.filter((file) => failures.some((f) => f.name === file.name));
+		refresh();
+		form.hidden = uploaded > 0;
+		result.hidden = false;
+		result.focus();
+	});
+
+	uploadMore.addEventListener("click", () => {
+		files = [];
+		consent.checked = true;
+		result.hidden = true;
+		form.hidden = false;
+		refresh();
+		showError("");
+	});
+
+	refresh();
+</script>

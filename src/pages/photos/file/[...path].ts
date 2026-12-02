@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { get } from "@vercel/blob";
 import { getGallery, photoNumbers } from "../../../data/photo-galleries";
+import { UPLOAD_ID, uploadFullPath, uploadThumbPath } from "../../../lib/gallery-uploads";
 
 export const prerender = false;
 
@@ -8,6 +9,7 @@ export const prerender = false;
 // It sits under /photos, so the password gate in src/middleware.ts protects it.
 //   /photos/file/<gallery>/<full|thumb|original>/NN.jpg
 //   /photos/file/<gallery>/zip
+//   /photos/file/<gallery>/u/<full|thumb>/<id>.jpg   (photos added through /upload)
 // Add ?download=1 to get a "save as" download instead of showing the file in the browser.
 export const GET: APIRoute = async ({ params, request, url }) => {
 	const parts = (params.path ?? "").split("/");
@@ -28,6 +30,11 @@ export const GET: APIRoute = async ({ params, request, url }) => {
 		const name = parts[1] === "original" ? `${gallery.filePrefix}-${n}.jpg` : `${n}.jpg`;
 		blobPath = `${gallery.blobPrefix}/${parts[1]}/${name}`;
 		downloadName = `${gallery.filePrefix}-${n}.jpg`;
+	} else if (parts.length === 4 && parts[1] === "u" && gallery.acceptsUploads && ["full", "thumb"].includes(parts[2])) {
+		const id = /^(.+)\.jpg$/.exec(parts[3])?.[1];
+		if (!id || !UPLOAD_ID.test(id)) return new Response("Not found", { status: 404 });
+		blobPath = parts[2] === "full" ? uploadFullPath(gallery, id) : uploadThumbPath(gallery, id);
+		downloadName = `${gallery.filePrefix}-${id}.jpg`;
 	} else {
 		return new Response("Not found", { status: 404 });
 	}
