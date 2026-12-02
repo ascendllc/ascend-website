@@ -2,7 +2,8 @@
 // The image files themselves live in a PRIVATE Vercel Blob store (never in this public repo);
 // this file only describes them. To add a gallery: upload `full/NN.jpg` (viewing copies),
 // `thumb/NN.jpg`, `original/<filePrefix>-NN.jpg` and the zip under `blobPrefix` in the store,
-// then add an entry here.
+// then add an entry here. A gallery with `count: 0` shows as "coming soon" (no photos, no download
+// button); once the files are uploaded set `count`, `zipBytes` and `captions`.
 
 export interface Gallery {
 	slug: string;
@@ -57,6 +58,54 @@ export const galleries: Gallery[] = [
 			"Two friends strike a playful back-to-back pose among the trees.",
 			"Three friends arm in arm on the lawn at dusk, with a brick building in the background.",
 		],
+	},
+	{
+		slug: "andy-lizzie-christmas-2026",
+		title: "Andy and Lizzie - Christmas 2026",
+		dateLabel: "December 2026",
+		description: "Andy and Lizzie - Christmas 2026 photos.",
+		count: 0,
+		blobPrefix: "galleries/andy-lizzie-christmas-2026",
+		filePrefix: "Andy-Lizzie-Christmas-2026",
+		zipName: "Andy-Lizzie-Christmas-2026.zip",
+		zipBytes: 0,
+		captions: [],
+	},
+	{
+		slug: "kath-owen-christmas-2026",
+		title: "Kath and Owen - Christmas 2026",
+		dateLabel: "December 2026",
+		description: "Kath and Owen - Christmas 2026 photos.",
+		count: 0,
+		blobPrefix: "galleries/kath-owen-christmas-2026",
+		filePrefix: "Kath-Owen-Christmas-2026",
+		zipName: "Kath-Owen-Christmas-2026.zip",
+		zipBytes: 0,
+		captions: [],
+	},
+	{
+		slug: "beccy-brad-christmas-2026",
+		title: "Beccy and Brad - Christmas 2026",
+		dateLabel: "December 2026",
+		description: "Beccy and Brad - Christmas 2026 photos.",
+		count: 0,
+		blobPrefix: "galleries/beccy-brad-christmas-2026",
+		filePrefix: "Beccy-Brad-Christmas-2026",
+		zipName: "Beccy-Brad-Christmas-2026.zip",
+		zipBytes: 0,
+		captions: [],
+	},
+	{
+		slug: "ed-fuzz-christmas-2026",
+		title: "Ed and Fuzz - Christmas 2026",
+		dateLabel: "December 2026",
+		description: "Ed and Fuzz - Christmas 2026 photos.",
+		count: 0,
+		blobPrefix: "galleries/ed-fuzz-christmas-2026",
+		filePrefix: "Ed-Fuzz-Christmas-2026",
+		zipName: "Ed-Fuzz-Christmas-2026.zip",
+		zipBytes: 0,
+		captions: [],
 	},
 ];
 
