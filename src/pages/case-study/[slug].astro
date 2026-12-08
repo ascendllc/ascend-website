@@ -45,6 +45,8 @@ interface CaseStudy {
 	tagline: string;
 	heroImage: string;
 	heroObjectPosition?: string;
+	/** Gradient classes over the hero image; set when the image has its own text that would compete with the title. */
+	heroOverlay?: string;
 	tags: string[];
 	organization: string;
 	challenge: string;
@@ -112,6 +114,10 @@ const metaOverrides: Record<string, { title: string; description: string }> = {
 	"trail-life-usa": {
 		title: "Trail Life USA — CRM & Revenue Alignment | Ascend Consulting",
 		description: "How Ninestone, through Ascend's partner network, mapped 7 buyer journeys and delivered a revenue systems roadmap for Trail Life USA.",
+	},
+	"true-north-cre": {
+		title: "True North CRE — Custom Website, CMS & Lead System | Ascend Consulting",
+		description: "How Ascend built True North CRE a custom website, content management system and lead pipeline for multifamily investment sales in Los Angeles.",
 	},
 	visionfund: {
 		title: "VisionFund — Global Brand Unification | Ascend Consulting",
@@ -206,7 +212,7 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 		<section class="relative">
 			<div class="relative h-[50vh] min-h-[400px] overflow-hidden">
 				<img src={heroImage} alt={study.title} class={`h-full w-full object-cover ${study.heroObjectPosition ?? "object-center"}`} />
-				<div class="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/60 to-transparent"></div>
+				<div class={`absolute inset-0 bg-gradient-to-t ${study.heroOverlay ?? "from-primary/95 via-primary/60 to-transparent"}`}></div>
 				<div class="absolute inset-0 flex items-end">
 					<div class="container mx-auto px-6 pb-12 md:px-12">
 						<p class="mb-3 text-sm font-semibold tracking-widest text-accent uppercase">Case Study</p>
@@ -224,10 +230,10 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 		<!-- Stats bar -->
 		<section class="bg-primary">
 			<div class="container mx-auto px-6 py-10 md:px-12">
-				<div class="grid grid-cols-2 gap-8 md:grid-cols-4">
+				<div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-8">
 					{study.stats.map((s) => (
 						<div class="text-center">
-							<div class="mb-1 text-3xl font-bold text-accent md:text-4xl">{s.value}</div>
+							<div class="mb-1 text-3xl font-bold whitespace-nowrap text-accent md:text-4xl md:whitespace-normal lg:whitespace-nowrap">{s.value}</div>
 							<div class="text-sm text-white/70">{s.label}</div>
 						</div>
 					))}
