@@ -308,7 +308,7 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 									<span class="h-3 w-3 rounded-full bg-gray-300"></span>
 									<span class="h-3 w-3 rounded-full bg-gray-300"></span>
 								</span>
-								<span class="min-w-0 flex-1 truncate rounded-full bg-white px-4 py-1 text-center text-xs text-gray-500">{new URL(study.siteWindow.url).hostname}</span>
+								<span class="min-w-0 flex-1 truncate rounded-full bg-white px-4 py-1 text-center text-xs text-gray-500">{new URL(study.siteWindow.url).hostname.replace(/^www\./, "")}</span>
 							</div>
 							<img src={toImagePath(study.siteWindow.image)} alt={study.siteWindow.alt} class="block h-auto w-full" loading="lazy" />
 							<div class="flex items-center justify-center gap-2 bg-accent px-6 py-4 font-medium text-white transition-colors group-hover:bg-accent/90" set:html={`Visit Site ${ExternalLink}`} />
