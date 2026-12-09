@@ -38,6 +38,11 @@ interface VideoSection {
 	watchLabel?: string;
 	siteLink?: VideoSiteLink;
 }
+interface SiteWindow {
+	url: string;
+	image: string;
+	alt: string;
+}
 interface CaseStudy {
 	slug: string;
 	client: string;
@@ -55,6 +60,8 @@ interface CaseStudy {
 	approachPoints?: string[];
 	results: string;
 	resultsExtra?: string;
+	/** Browser-window preview linking to the client's live site, shown inside The Results. */
+	siteWindow?: SiteWindow;
 	stats: Stat[];
 	galleryImages?: GalleryImage[];
 	paidAcquisitionSection?: PaidAcquisitionSection;
@@ -288,6 +295,25 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 				<div class="mb-16">
 					<h2 class="mb-4 text-xs font-bold tracking-widest text-accent uppercase">The Results</h2>
 					<p class="text-lg leading-relaxed text-gray-700">{study.results}</p>
+					{study.siteWindow && (
+						<a
+							href={study.siteWindow.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="group mt-10 mb-4 block overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg transition-all hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl"
+						>
+							<div class="flex items-center gap-3 border-b border-gray-200 bg-gray-100 px-4 py-3">
+								<span class="flex shrink-0 gap-1.5" aria-hidden="true">
+									<span class="h-3 w-3 rounded-full bg-gray-300"></span>
+									<span class="h-3 w-3 rounded-full bg-gray-300"></span>
+									<span class="h-3 w-3 rounded-full bg-gray-300"></span>
+								</span>
+								<span class="min-w-0 flex-1 truncate rounded-full bg-white px-4 py-1 text-center text-xs text-gray-500">{new URL(study.siteWindow.url).hostname}</span>
+							</div>
+							<img src={toImagePath(study.siteWindow.image)} alt={study.siteWindow.alt} class="block h-auto w-full" loading="lazy" />
+							<div class="flex items-center justify-center gap-2 bg-accent px-6 py-4 font-medium text-white transition-colors group-hover:bg-accent/90" set:html={`Visit Site ${ExternalLink}`} />
+						</a>
+					)}
 					{study.resultsExtra && <p class="mt-6 text-lg leading-relaxed text-gray-700">{study.resultsExtra}</p>}
 				</div>
 
