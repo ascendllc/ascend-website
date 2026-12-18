@@ -10,6 +10,7 @@ interface Props {
 }
 const { story, tagline, siteWindow } = Astro.props;
 const { glance, organization: org, challenge, approach, results } = story;
+const { beforeLabel: before = "Before", afterLabel: after = "Now" } = challenge;
 const nav = [
 	["organization", "Organization"],
 	["challenge", "Challenge"],
@@ -20,6 +21,8 @@ const wrap = "container mx-auto max-w-6xl px-6 md:px-12";
 const eyebrow = "mb-3 text-xs font-bold tracking-widest text-accent uppercase";
 const heading = "max-w-3xl text-3xl leading-tight text-balance text-primary md:text-4xl";
 const Check = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>`;
+// Goals and needs are not failures, so those tables get an arrow instead of a cross.
+const Next = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>`;
 const Cross = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>`;
 ---
 
@@ -61,7 +64,7 @@ const Cross = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" vi
 				{org.paragraphs.map((p) => <p class="text-lg leading-relaxed text-gray-700 md:text-xl">{p}</p>)}
 			</div>
 		</div>
-		<div class="mt-12 grid gap-6 md:grid-cols-2">
+		<div class:list={["mt-12 grid gap-6 md:grid-cols-2", org.blocks.some((b) => b.type === "browser" || b.type === "photo") && "items-center"]}>
 			{org.blocks.map((b) => <StoryBlock block={b} />)}
 		</div>
 	</div>
@@ -74,19 +77,19 @@ const Cross = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" vi
 		<p class="mt-5 max-w-3xl text-lg leading-relaxed text-gray-700">{challenge.lead}</p>
 		<div class="mt-10 overflow-hidden rounded-lg border border-border">
 			<div class="hidden grid-cols-2 text-sm font-semibold md:grid" aria-hidden="true">
-				<p class="bg-gray-100 px-6 py-4 text-gray-700">Before</p>
-				<p class="bg-primary px-6 py-4 text-white">Now</p>
+				<p class="bg-gray-100 px-6 py-4 text-gray-700">{before}</p>
+				<p class="bg-primary px-6 py-4 text-white">{after}</p>
 			</div>
 			<ul class="divide-y divide-border">
 				{challenge.rows.map((r) => (
 					<li class="grid md:grid-cols-2">
 						<p class="flex items-start gap-3 bg-gray-50 px-6 pt-5 pb-3 text-base text-gray-600 md:py-5">
-							<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gray-200 text-gray-600" set:html={Cross} />
-							<span><span class="sr-only">Before: </span>{r.before}</span>
+							<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gray-200 text-gray-600" set:html={challenge.beforeLabel ? Next : Cross} />
+							<span><span class="sr-only">{before}: </span>{r.before}</span>
 						</p>
 						<p class="flex items-start gap-3 bg-gray-50 px-6 pt-1 pb-5 text-base font-semibold text-primary md:bg-white md:py-5">
 							<span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-white" set:html={Check} />
-							<span><span class="sr-only">Now: </span>{r.after}</span>
+							<span><span class="sr-only">{after}: </span>{r.after}</span>
 						</p>
 					</li>
 				))}
@@ -137,6 +140,11 @@ const Cross = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" vi
 		<p class={eyebrow}>The Results</p>
 		<h2 class={heading}>{results.title}</h2>
 		<p class="mt-5 max-w-3xl text-lg leading-relaxed text-gray-700">{results.lead}</p>
+		{results.blocks && (
+			<div class:list={["mt-10 grid gap-6", results.blocks.length > 1 && "md:grid-cols-2"]}>
+				{results.blocks.map((b) => <div class="min-w-0"><StoryBlock block={b} /></div>)}
+			</div>
+		)}
 		<ul class="mt-10 grid gap-x-8 gap-y-4 rounded-lg bg-primary p-7 sm:grid-cols-2 md:p-9 lg:grid-cols-3">
 			{results.shipped.map((s) => (
 				<li class="flex items-start gap-3 text-base font-medium text-white">
@@ -146,13 +154,13 @@ const Cross = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" vi
 			))}
 		</ul>
 		{siteWindow && <SiteWindow {...siteWindow} />}
-		<div class="mt-12 rounded-lg bg-muted p-7 md:p-9">
+		{results.tracking && <div class="mt-12 rounded-lg bg-muted p-7 md:p-9">
 			<h3 class="mb-2 text-2xl text-primary">What we are measuring next</h3>
-			<p class="mb-6 max-w-3xl text-base leading-relaxed text-gray-700">{results.trackingLead}</p>
+			<p class="mb-6 max-w-3xl text-base leading-relaxed text-gray-700">{results.tracking.lead}</p>
 			<ul class="flex flex-wrap gap-2.5">
-				{results.tracking.map((t) => <li class="rounded-full bg-white px-4 py-2 text-sm font-medium text-primary">{t}</li>)}
+				{results.tracking.items.map((t) => <li class="rounded-full bg-white px-4 py-2 text-sm font-medium text-primary">{t}</li>)}
 			</ul>
-		</div>
+		</div>}
 	</div>
 </section>
 

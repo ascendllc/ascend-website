@@ -350,7 +350,7 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 				</Fragment>
 				)}
 
-				{study.paidAcquisitionSection && (
+				{!story && study.paidAcquisitionSection && (
 					<div class="mb-16">
 						<div class="rounded-sm border border-gray-100 bg-gray-50 p-8 md:p-10">
 							<p class="mb-3 text-xs font-bold tracking-widest text-accent uppercase">Beyond the Brand</p>
@@ -412,7 +412,7 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 					</div>
 				)}
 
-				{study.detailedStats && study.detailedStats.length > 0 && (
+				{!story && study.detailedStats && study.detailedStats.length > 0 && (
 					<div class="mb-16">
 						<div class="overflow-hidden rounded-sm bg-primary">
 							{study.detailedStatsHeadline && (

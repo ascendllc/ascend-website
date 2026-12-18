@@ -5,6 +5,15 @@
  *
  * Every number here must be traceable: to the case study brief, or to the client's live site.
  */
+import { alpineVertical } from "./stories/alpine-vertical";
+import { ashdonGolf } from "./stories/ashdon-golf";
+import { eventGrizzly } from "./stories/eventgrizzly";
+import { sensient } from "./stories/sensient";
+import { trailLife } from "./stories/trail-life";
+import { visionFund } from "./stories/visionfund";
+import { waterMissionDigital, waterMissionGrowth } from "./stories/water-mission";
+import { zones } from "./stories/zones";
+
 export interface Shot {
 	src: string;
 	alt: string;
@@ -18,7 +27,12 @@ export type Block =
 	| { type: "browser"; shot: Shot; caption?: string }
 	| { type: "phones"; shots: Shot[]; caption?: string }
 	| { type: "figures"; items: { value: string; label: string }[]; note?: string; noteHref?: string }
-	| { type: "bars"; title: string; items: { label: string; value: number }[]; note?: string }
+	| { type: "photo"; shot: Shot; caption?: string }
+	| { type: "gallery"; items: { shot: Shot; title: string; text: string }[]; note?: string }
+	/** prefix and suffix are added to every value, such as "+" and "%". */
+	| { type: "bars"; title: string; items: { label: string; value: number }[]; prefix?: string; suffix?: string; note?: string }
+	/** Many separate things becoming one. */
+	| { type: "unify"; count: number; from: string; to: string; text: string }
 	| { type: "squares"; title: string; groups: { label: string; value: number; color: string }[]; note?: string }
 	| { type: "flow"; title?: string; steps: { title: string; text: string }[] }
 	| { type: "lanes"; lanes: { from: string; to: string; text: string }[] }
@@ -44,12 +58,29 @@ export interface Story {
 		portrait?: Shot & { name: string; role: string };
 		blocks: Block[];
 	};
-	challenge: { title: string; lead: string; rows: { before: string; after: string }[] };
+	/** beforeLabel and afterLabel default to "Before" and "Now". */
+	challenge: { title: string; lead: string; beforeLabel?: string; afterLabel?: string; rows: { before: string; after: string }[] };
 	approach: { title: string; lead: string; chapters: Chapter[] };
-	results: { title: string; lead: string; shipped: string[]; trackingLead: string; tracking: string[] };
+	results: {
+		title: string;
+		lead: string;
+		blocks?: Block[];
+		shipped: string[];
+		/** For work that is still being measured. */
+		tracking?: { lead: string; items: string[] };
+	};
 }
 
 export const caseStudyStories: Record<string, Story> = {
+	"alpine-vertical": alpineVertical,
+	"ashdon-golf-brand-rebuild": ashdonGolf,
+	eventgrizzly: eventGrizzly,
+	"sensient-technologies": sensient,
+	"trail-life-usa": trailLife,
+	visionfund: visionFund,
+	"water-mission-growth": waterMissionGrowth,
+	"water-mission-digital": waterMissionDigital,
+	zones,
 	"true-north-cre": {
 		glance: [
 			{
@@ -297,8 +328,10 @@ export const caseStudyStories: Record<string, Story> = {
 				"Mailing list connected to ActiveCampaign",
 				"A CMS the True North team runs on its own",
 			],
-			trackingLead: "The site is new, so results are still coming in. These are the measures Ascend and True North set at the start.",
-			tracking: ["Valuation requests", "Calls from the site", "Mailing list growth", "Search visibility", "Citations in AI answers"],
+			tracking: {
+				lead: "The site is new, so results are still coming in. These are the measures Ascend and True North set at the start.",
+				items: ["Valuation requests", "Calls from the site", "Mailing list growth", "Search visibility", "Citations in AI answers"],
+			},
 		},
 	},
 };
