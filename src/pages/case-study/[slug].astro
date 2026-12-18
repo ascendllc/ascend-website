@@ -2,6 +2,9 @@
 import Layout from "../../layouts/Layout.astro";
 import { site, canonicalUrl } from "../../data/site";
 import { caseStudies } from "../../data/caseStudies";
+import { caseStudyStories } from "../../data/caseStudyStories";
+import SiteWindow from "../../components/case-study/SiteWindow.astro";
+import VisualStory from "../../components/case-study/VisualStory.astro";
 
 interface Stat {
 	value: string;
@@ -86,6 +89,8 @@ const { study } = Astro.props as { study: CaseStudy };
 const toImagePath = (p: string) => p.replace(/^\//, "/images/");
 const toVideoPath = (p: string) => p.replace(/^\//, "/videos/");
 
+const story = caseStudyStories[study.slug];
+const siteWindow = study.siteWindow && { ...study.siteWindow, image: toImagePath(study.siteWindow.image) };
 const heroImage = toImagePath(study.heroImage);
 const galleryImages = (study.galleryImages ?? []).map((g) => ({ ...g, src: toImagePath(g.src) }));
 const videoSection = study.videoSection
@@ -227,7 +232,7 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 				<div class={`absolute inset-0 bg-gradient-to-t ${study.heroOverlay ?? "from-primary/95 via-primary/60 to-transparent"}`}></div>
 				<div class="absolute inset-0 flex items-end">
 					<div class="container mx-auto px-6 pb-12 md:px-12">
-						<p class="mb-3 text-sm font-semibold tracking-widest text-accent uppercase">Case Study</p>
+						<p class:list={["mb-3 text-sm font-semibold tracking-widest uppercase", story ? "text-white" : "text-accent"]}>Case Study</p>
 						<div class="mb-4 flex flex-wrap gap-2">
 							{study.tags.map((tag) => (
 								<span class="rounded-full border border-white/30 bg-white/20 px-3 py-1 text-xs text-white">{tag}</span>
@@ -253,9 +258,13 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 			</div>
 		</section>
 
+		{story && <VisualStory story={story} tagline={study.tagline} siteWindow={siteWindow} />}
+
 		<!-- Main content -->
 		<section class="py-20">
 			<div class="container mx-auto max-w-4xl px-6 md:px-12">
+				{!story && (
+				<Fragment>
 				<p class="mb-16 border-l-4 border-accent pl-6 text-xl leading-relaxed font-medium text-gray-700 md:text-2xl">
 					{study.tagline}
 				</p>
@@ -300,25 +309,7 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 				<div class="mb-16">
 					<h2 class="mb-4 text-xs font-bold tracking-widest text-accent uppercase">The Results</h2>
 					<p class="text-lg leading-relaxed text-gray-700">{study.results}</p>
-					{study.siteWindow && (
-						<a
-							href={study.siteWindow.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="group mt-10 mb-4 block overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg transition-all hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl"
-						>
-							<div class="flex items-center gap-3 border-b border-gray-200 bg-gray-100 px-4 py-3">
-								<span class="flex shrink-0 gap-1.5" aria-hidden="true">
-									<span class="h-3 w-3 rounded-full bg-gray-300"></span>
-									<span class="h-3 w-3 rounded-full bg-gray-300"></span>
-									<span class="h-3 w-3 rounded-full bg-gray-300"></span>
-								</span>
-								<span class="min-w-0 flex-1 truncate rounded-full bg-white px-4 py-1 text-center text-xs text-gray-500">{new URL(study.siteWindow.url).hostname.replace(/^www\./, "")}</span>
-							</div>
-							<img src={toImagePath(study.siteWindow.image)} alt={study.siteWindow.alt} class="block h-auto w-full" loading="lazy" />
-							<div class="flex items-center justify-center gap-2 bg-accent px-6 py-4 font-medium text-white transition-colors group-hover:bg-accent/90" set:html={`Visit Site ${ExternalLink}`} />
-						</a>
-					)}
+					{siteWindow && <SiteWindow {...siteWindow} />}
 					{study.resultsExtra && <p class="mt-6 text-lg leading-relaxed text-gray-700">{study.resultsExtra}</p>}
 				</div>
 
@@ -354,6 +345,9 @@ const FacebookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height=
 							)}
 						</div>
 					</div>
+				)}
+
+				</Fragment>
 				)}
 
 				{study.paidAcquisitionSection && (
