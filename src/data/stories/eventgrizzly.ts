@@ -124,7 +124,19 @@ export const eventGrizzly: Story = {
 	results: {
 		title: "A complete production platform",
 		lead: "EventGrizzly launched publicly on December 7, 2026. The Claude connector opened to every organizer the next day.",
+		blocks: [{
+			type: "growth",
+			title: "Growing week over week",
+			text: "The careful work up front is paying off. Soon after launch, people are creating more events and more guests are replying.",
+			items: [
+				{ label: "Confirmed sign-ups", percent: 133 },
+				{ label: "Yes RSVPs", percent: 100 },
+				{ label: "Events created", percent: 75 },
+				{ label: "Guests who confirmed their email", percent: 50 },
+			],
+			note: "Growth in one week, from EventGrizzly's own dashboard, December 2026. Leaves out our demonstration account.",
+		}],
 		shipped: ["Six event blocks", "97 event templates", "263 cover photos", "AI assistant and event builder", "Email and text reminders", "A connector for Claude"],
-		tracking: { lead: "EventGrizzly is new, so results are still coming in. These are the measures set at launch.", items: ["Events created", "Sign-ups completed", "Organizers who return", "Search and AI visibility", "Mentions in AI answers"] },
+		tracking: { lead: "The first weeks are encouraging. These are the measures set at launch, and we keep watching them.", items: ["Events created", "Sign-ups completed", "Organizers who return", "Search and AI visibility", "Mentions in AI answers"] },
 	},
 };

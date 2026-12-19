@@ -31,6 +31,8 @@ export type Block =
 	| { type: "gallery"; items: { shot: Shot; title: string; text: string }[]; note?: string }
 	/** prefix and suffix are added to every value, such as "+" and "%". */
 	| { type: "bars"; title: string; items: { label: string; value: number }[]; prefix?: string; suffix?: string; note?: string }
+	/** Percentage growth, one tile for each measure. */
+	| { type: "growth"; title: string; text: string; items: { label: string; percent: number }[]; note: string }
 	/** Many separate things becoming one. */
 	| { type: "unify"; count: number; from: string; to: string; text: string }
 	| { type: "squares"; title: string; groups: { label: string; value: number; color: string }[]; note?: string }
