@@ -1,0 +1,97 @@
+---
+// Trail Life client preview: ported from the handoff reference (parent.html). Rendered on request so the login in src/middleware.ts guards it.
+import TrailLifeLayout from "../../../layouts/TrailLifeLayout.astro";
+import { PROPOSED } from "../../../data/trail-life-preview";
+export const prerender = false;
+---
+
+<TrailLifeLayout title="For Parents and Caring Adults | Start a Troop | Trail Life USA (prototype preview)" onTan>
+<main id="main">
+<section class="tl-hero is-sub" style="background-image:url('/clients/trail-life/assets/photos/hero-parent-field.jpg')">
+  <div class="tl-container"><div class="tl-hero-copy">
+    <a class="tl-back" href="/clients/trail-life"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</a>
+    <span class="tl-tag">For parents &amp; caring adults</span>
+    <h1>Starting a Troop begins with your church <span class="tl-accent is-block">— here's how you help make that happen.</span></h1>
+    <p class="tl-lede">Troops are chartered by churches, not by individual families. If your son doesn't have one nearby, the fastest path is bringing it to a church — most often, that starts with your own pastor.</p>
+    
+  </div></div>
+  <img class="tl-ridge" src="/clients/trail-life/assets/dividers/ridge-cream.png" alt="" width="1440" height="48">
+</section>
+<section class="tl-section">
+  <div class="tl-container">
+    <h2 class="tl-h2">What your church would be <span class="tl-accent">saying yes to</span></h2>
+    <p class="tl-sub-lede">Worth knowing before you ask, so you can answer the first round of questions yourself.</p>
+    <div class="tl-section-body"><ol class="tl-reqs"><li class="tl-req"><span class="tl-req-num" aria-hidden="true">1</span><div><h3>About 15 hours a month</h3><p>That's the real time commitment for whoever leads — a weekly meeting, an hour of prep, one half-day event a month.</p></div></li><li class="tl-req"><span class="tl-req-num" aria-hidden="true">2</span><div><h3>At least 5 families, ready now</h3><p>Start talking to other parents today. A Troop launches with a committed core, not a wish list.</p></div></li><li class="tl-req"><span class="tl-req-num" aria-hidden="true">3</span><div><h3>Doctrinal alignment</h3><p>The church needs to affirm the Trinity, a biblical view of marriage, and that boys are boys — Trail Life's statement of faith.</p></div></li><li class="tl-req"><span class="tl-req-num" aria-hidden="true">4</span><div><h3>The church owns it, not just hosts it</h3><p>This works best as the church's own ministry, not a program it's just making room for.</p></div></li><li class="tl-req"><span class="tl-req-num" aria-hidden="true">5</span><div><h3>Your pastor's backing</h3><p>Someone needs it — ideally the pastor leads, or openly supports whoever does.</p></div></li></ol></div>
+  </div>
+</section>
+<img class="tl-peak" src="/clients/trail-life/assets/dividers/ridge-brown-peak.png" alt="" width="1440" height="112">
+<section class="tl-section is-brown tl-cost">
+  <div class="tl-container">
+    <h2 class="tl-h2">What it costs <span class="tl-accent">your church</span></h2>
+    <div class="tl-cost-figure">$325, one time</div>
+    <p>Chartering takes under a month once your church says yes — and Trail Life refunds the fee if boys and men aren't growing within a year.</p>
+  </div>
+</section>
+<!-- PROPOSED:A2 start (Trail Life video from the live Start a Troop page, compressed copy) -->
+{PROPOSED.A2 && (
+<section class="tl-section" data-proposed="A2">
+  <div class="tl-container">
+    <h2 class="tl-h2">See Trail Life <span class="tl-accent">in action</span></h2>
+    <div class="tl-section-body tl-video-wrap">
+      <button class="tl-video" type="button" style="background-image:url('/clients/trail-life/assets/posters/video-for-parents.jpg')" data-video-src="/clients/trail-life/assets/video/for-parents-540p.mp4" aria-label="Play video: For Parents">
+        <span class="tl-video-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+      </button>
+      <p class="tl-video-caption">For Parents</p>
+    </div>
+  </div>
+</section>
+)}
+<!-- PROPOSED:A2 end -->
+<section class="tl-section is-tan">
+  <div class="tl-container">
+    <h2 class="tl-h2">Have this ready <span class="tl-accent">before you ask</span></h2>
+    <p class="tl-sub-lede">If you're ready to bring this to your church, here's what to have in hand — no call required yet.</p>
+    <div class="tl-section-body"><div class="tl-checklist"><details class="tl-check-item">
+  <summary><span class="tl-check-summary"><span class="tl-chip">Coming soon</span><span class="tl-check-title">Ministry Alignment Form (MAF)</span></span><svg class="tl-check-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+  <div class="tl-check-body"><p>The document your church completes to charter. Looking it over now means you already know what you're asking them to sign up for. <strong>Placeholder — final MAF content and a fillable version are pending from Trail Life.</strong></p><button class="tl-check-btn" type="button" disabled>Coming soon</button></div>
+</details><details class="tl-check-item">
+  <summary><span class="tl-check-summary"><span class="tl-chip">Coming soon</span><span class="tl-check-title">A one-page summary for your pastor</span></span><svg class="tl-check-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+  <div class="tl-check-body"><p>A short, printable page covering the commitment, the cost, and the guarantee — made to hand your pastor directly instead of explaining it from memory. <strong>Placeholder — to be added once built.</strong></p><button class="tl-check-btn" type="button" disabled>Coming soon</button></div>
+</details></div></div>
+  </div>
+</section>
+<section class="tl-section">
+  <div class="tl-container">
+    <h2 class="tl-h2">Two ways to <span class="tl-accent">move this forward</span></h2>
+    <div class="tl-paths tl-section-body">
+      <div class="tl-path"><span class="tl-path-label">Option A</span><h3>Bring it to your pastor yourself</h3><p>Share what's above — the time, the families, the cost, the guarantee — and let your pastor weigh in directly. You know your church better than anyone at Trail Life does.</p></div>
+      <div class="tl-path"><span class="tl-path-label">Option B</span><h3>Let Trail Life make the ask</h3><p>Tell us about your church below, and a member of our team will reach out to walk your pastor through it — the same conversation, just coming from us instead of you.</p></div>
+    </div>
+  </div>
+</section>
+<section class="tl-section is-tan" id="start">
+  <div class="tl-container">
+    <h2 class="tl-h2">Tell us about <span class="tl-accent">your church</span></h2>
+    <p class="tl-sub-lede">Just your name and how to reach you. We'll take it from there.</p>
+    <div class="tl-section-body"><div class="tl-form-card" id="parent-card">
+  <form id="parent-form" novalidate data-tl-form>
+    <div class="tl-field-row">
+      <div class="tl-field"><label for="parent-first">First name</label><input id="parent-first" name="firstName" type="text" autocomplete="given-name" required></div>
+      <div class="tl-field"><label for="parent-last">Last name</label><input id="parent-last" name="lastName" type="text" autocomplete="family-name" required></div>
+    </div>
+    <div class="tl-field"><label for="parent-email">Email</label><input id="parent-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="tl-field"><label for="parent-phone">Phone number</label><input id="parent-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+    <button class="tl-btn is-block" type="submit">Connect Me With a Church Conversation</button>
+    <p class="tl-form-note">We'll reach out to you first — nothing happens with your church without you.</p>
+  </form>
+  <div class="tl-confirm" role="status" aria-live="polite" tabindex="-1">
+    <div class="tl-confirm-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <h3>Got it — thank you.</h3>
+    <p>Someone from our team will reach out to you soon to figure out the best way to bring this to your church.</p>
+  </div>
+  <span class="tl-demo-note">Working prototype — nothing here is sent or stored.</span>
+</div></div>
+  </div>
+</section>
+</main>
+</TrailLifeLayout>

@@ -1,0 +1,80 @@
+---
+/**
+ * Sign-in page for the Trail Life client preview. Ascend's look (not Trail Life's), standalone, noindex.
+ * The form posts back here; the check runs on the server against environment variables only.
+ * Nothing typed here is logged.
+ */
+import { TL_BASE, TL_HEADERS, checkCredentials, hasValidSession, safeNext, sessionCookie, tlConfig } from "../../../lib/trail-life-auth";
+
+export const prerender = false;
+
+const WRONG = "That username or password is not right.";
+const UNAVAILABLE = "Sign-in is not available right now. Please try again later.";
+
+const config = tlConfig();
+let next = safeNext(Astro.url.searchParams.get("next"));
+let error = config ? "" : UNAVAILABLE;
+
+if (Astro.request.method === "POST") {
+	let user = "";
+	let pass = "";
+	try {
+		const form = await Astro.request.formData();
+		user = String(form.get("username") ?? "");
+		pass = String(form.get("password") ?? "");
+		next = safeNext(form.get("next"));
+	} catch {
+		// A malformed form counts as a failed attempt.
+	}
+	if (config && (await checkCredentials(config, user, pass))) {
+		return new Response(null, { status: 303, headers: { ...TL_HEADERS, Location: next, "Set-Cookie": await sessionCookie(config) } });
+	}
+	await new Promise((resolve) => setTimeout(resolve, 500));
+	error = config ? WRONG : UNAVAILABLE;
+	Astro.response.status = 401;
+} else if (await hasValidSession(Astro.request.headers.get("cookie"), config)) {
+	return new Response(null, { status: 303, headers: { ...TL_HEADERS, Location: next } });
+}
+
+for (const [key, value] of Object.entries(TL_HEADERS)) Astro.response.headers.set(key, value);
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Client Preview Sign In | Ascend Consulting</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style is:inline>
+	@font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+	* { box-sizing: border-box; }
+	html, body { margin: 0; min-height: 100%; }
+	body { font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif; background: #1b2870; color: #1f2937; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+	.card { width: 100%; max-width: 24rem; background: #fff; border-radius: 6px; padding: 32px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+	.logo { display: block; width: 140px; height: auto; margin: 0 auto 18px; }
+	h1 { margin: 0 0 22px; font-size: 1.15rem; font-weight: 600; color: #1b2870; text-align: center; }
+	label { display: block; margin-bottom: 6px; font-size: 0.85rem; font-weight: 600; }
+	input { display: block; width: 100%; margin-bottom: 16px; padding: 11px 12px; border: 1px solid #cbd0dc; border-radius: 4px; font: inherit; font-size: 1rem; }
+	input:focus { outline: 2px solid #1b2870; outline-offset: 1px; border-color: #1b2870; }
+	button { width: 100%; padding: 12px; border: 0; border-radius: 4px; background: #d1390a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+	button:hover { opacity: 0.92; }
+	button:focus-visible { outline: 2px solid #1b2870; outline-offset: 2px; }
+	.error { margin: 0 0 16px; padding: 10px 12px; border-radius: 4px; background: #fdecea; color: #9b1c0e; font-size: 0.88rem; }
+</style>
+</head>
+<body>
+	<form class="card" method="post" action={`${TL_BASE}/login`}>
+		<img class="logo" src="/images/ascend-logo-color.webp" alt="Ascend Consulting" width="140">
+		<h1>Client preview: Trail Life USA</h1>
+		{error && <p class="error" role="alert">{error}</p>}
+		<input type="hidden" name="next" value={next}>
+		<label for="username">Username</label>
+		<input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
+		<label for="password">Password</label>
+		<input id="password" name="password" type="password" autocomplete="current-password" required>
+		<button type="submit">Sign in</button>
+	</form>
+</body>
+</html>

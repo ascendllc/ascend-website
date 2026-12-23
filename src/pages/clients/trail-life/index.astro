@@ -1,0 +1,45 @@
+---
+// Trail Life client preview: ported from the handoff reference (index.html). Rendered on request so the login in src/middleware.ts guards it.
+import TrailLifeLayout from "../../../layouts/TrailLifeLayout.astro";
+import { PROPOSED } from "../../../data/trail-life-preview";
+export const prerender = false;
+---
+
+<TrailLifeLayout title="Start a Troop | Trail Life USA (prototype preview)">
+<main id="main">
+<section class="tl-hero" style="background-image:url('/clients/trail-life/assets/photos/hero-hub-archery.jpg')">
+  <div class="tl-container"><div class="tl-hero-copy">
+    
+    <span class="tl-tag">Start a Troop</span>
+    <h1>Growing boys into godly men <span class="tl-accent">starts with one church, and one leader, saying yes.</span></h1>
+    <p class="tl-lede">Every Trail Life Troop begins the same way: a church charters it, and someone steps up to lead it. Tell us which one is you, and we'll show you exactly what it takes — before you fill out a single form.</p>
+    
+  </div></div>
+  <img class="tl-ridge" src="/clients/trail-life/assets/dividers/ridge-cream.png" alt="" width="1440" height="48">
+</section>
+<section class="tl-section">
+  <div class="tl-container">
+    <div class="tl-hub">
+      <a class="tl-hub-card" href="/clients/trail-life/pastor">
+        <span class="tl-hub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6M9 5h6"/><path d="M5 21V11l7-5 7 5v10"/><path d="M10 21v-6h4v6"/></svg></span>
+        <h3>I'm a Pastor or Church Leader</h3>
+        <p>See exactly what it takes to charter a Troop at your church — the commitment, the cost, and what happens after you reach out.</p>
+        <span class="tl-btn">See what it takes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="tl-hub-card" href="/clients/trail-life/parent">
+        <span class="tl-hub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.300"/><path d="M15.300 14.300c2.300.5 4 2.500 4 5.100"/></svg></span>
+        <h3>I'm a Parent or Caring Adult</h3>
+        <p>Your son's church doesn't have a Troop yet. Here's how a Troop actually gets started, and how you help make one happen.</p>
+        <span class="tl-btn">See how to help <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+    <!-- PROPOSED:A3 start (Find a Troop escape hatch) -->
+{PROPOSED.A3 && (
+<p class="tl-find" data-proposed="A3">Looking for a Troop that already exists? <a href="https://www.traillifeusa.com/find-a-troop/" target="_blank" rel="noopener">Find a Troop near you</a></p>
+)}
+<!-- PROPOSED:A3 end -->
+    <span class="tl-demo-note">Working prototype — nothing on this page is sent or stored.</span>
+  </div>
+</section>
+</main>
+</TrailLifeLayout>

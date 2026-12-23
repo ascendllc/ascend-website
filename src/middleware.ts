@@ -1,5 +1,6 @@
 import { defineMiddleware } from "astro:middleware";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { TL_HEADERS, TL_LOGIN, hasValidSession as hasTrailLifeSession, inTrailLife, tlConfig } from "./lib/trail-life-auth";
 
 const COOKIE = "ascend_photos";
 const SESSION_MS = 30 * 24 * 60 * 60_000;
@@ -103,8 +104,32 @@ function hasValidSession(cookieHeader: string, secret: string) {
 	return safeEqual(signature, sessionSignature(secret, Number(expires)));
 }
 
+/**
+ * The Trail Life client preview. Every page and file under /clients/trail-life needs a signed-in
+ * session, except the sign-in page itself. Signed out, pages redirect to sign in and files get an
+ * empty 401. If the login settings are missing from the environment, nobody gets in.
+ */
+async function trailLifeGate(context: Parameters<Parameters<typeof defineMiddleware>[0]>[0], next: () => Promise<Response>) {
+	const { pathname } = context.url;
+	const withHeaders = (response: Response) => {
+		for (const [key, value] of Object.entries(TL_HEADERS)) response.headers.set(key, value);
+		return response;
+	};
+	if (pathname === TL_LOGIN) return withHeaders(await next());
+
+	if (!(await hasTrailLifeSession(context.request.headers.get("cookie"), tlConfig()))) {
+		if (/\.[a-z0-9]{2,5}$/i.test(pathname)) return new Response(null, { status: 401, headers: TL_HEADERS });
+		const to = new URL(TL_LOGIN, context.url);
+		to.searchParams.set("next", pathname);
+		return new Response(null, { status: 307, headers: { ...TL_HEADERS, Location: `${to.pathname}${to.search}` } });
+	}
+
+	return withHeaders(await next());
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
 	const { pathname, search } = context.url;
+	if (inTrailLife(pathname)) return trailLifeGate(context, next);
 	if (!isProtected(pathname)) return next();
 
 	// Read at request time (not build time) so the credentials never end up in the bundle.
