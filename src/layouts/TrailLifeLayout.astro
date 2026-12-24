@@ -41,7 +41,7 @@ html,body{margin:0;background:#F5EEE3;}
 @media (prefers-reduced-motion:reduce){ .tl .tl-hub-card:hover{transform:none;} }
 /* Checklist resource buttons, shown as working links. */
 .tl .tl-check-body .tl-check-link{margin-top:14px; padding:14px 24px; font-size:14px;}
-/* Parent page: Option A and Option B are clickable cards. The title's ::after covers the whole card. */
+/* Parent page: Option A always shows the link to share. Option B is a clickable card; its title's ::after covers it. */
 .tl .tl-path.is-choice{position:relative; transition:border-color .15s ease, box-shadow .15s ease;}
 .tl .tl-path.is-choice:hover{border-color:var(--tl-red);}
 .tl .tl-path.is-selected{border-color:var(--tl-red); box-shadow:0 0 0 2px var(--tl-red);}
@@ -50,10 +50,7 @@ html,body{margin:0;background:#F5EEE3;}
 .tl .tl-path-hit::after{content:""; position:absolute; inset:0; border-radius:6px;}
 .tl .tl-path-hit:focus-visible{outline:none;}
 .tl .tl-path-hit:focus-visible::after{outline:3px solid var(--tl-red); outline-offset:3px;}
-.tl .tl-path-cue{display:inline-block; margin-top:14px; font-size:15px; font-weight:700; color:var(--tl-red); text-decoration:underline; text-underline-offset:4px;}
-.tl .tl-path.is-selected:has(.tl-path-share) .tl-path-cue{display:none;}
-.tl .tl-path-share{position:relative; z-index:1; margin-top:14px;}
-.tl .tl-path-share[hidden]{display:none;}
+.tl .tl-path-share{margin-top:14px;}
 .tl .tl-path-url{display:block; margin:0 0 14px; font-size:15px; font-weight:600; color:var(--tl-red); overflow-wrap:anywhere;}
 .tl .tl-path-copy, .tl .tl-path-go{padding:14px 24px; font-size:14px;}
 .tl .tl-path-go{margin-top:18px;}
