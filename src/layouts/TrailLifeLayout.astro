@@ -39,6 +39,8 @@ html,body{margin:0;background:#F5EEE3;}
 }
 /* The reference turns off transitions for reduced motion but still lifts the hub cards on hover. */
 @media (prefers-reduced-motion:reduce){ .tl .tl-hub-card:hover{transform:none;} }
+/* Checklist resource buttons, shown as working links. */
+.tl .tl-check-body .tl-check-link{margin-top:14px; padding:14px 24px; font-size:14px;}
 </style>
 </head>
 <body class="tl">
@@ -70,5 +72,6 @@ html,body{margin:0;background:#F5EEE3;}
   </div>
 </footer>
 <script is:inline src={`${A}/tl.js`} defer></script>
+<script is:inline>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-demo-link]');if(a)e.preventDefault();});</script>
 </body>
 </html>
