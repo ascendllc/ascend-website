@@ -61,7 +61,11 @@ html,body{margin:0;background:#F5EEE3;}
 /* Calls-and-texts consent on both forms. */
 .tl .tl-consent{display:flex; align-items:flex-start; gap:12px; margin:4px 0 24px;}
 .tl .tl-consent input{flex:none; width:22px; height:22px; margin:0; accent-color:var(--tl-red); cursor:pointer;}
-.tl .tl-consent label{font-size:13px; line-height:1.55; color:var(--tl-ink-soft); cursor:pointer;}
+.tl .tl-consent label{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:13px; line-height:1.55; color:var(--tl-ink-soft); cursor:pointer;}
+.tl .tl-consent.is-open label{display:block;}
+.tl .tl-consent-more{display:inline-flex; align-items:center; gap:5px; margin-top:4px; padding:4px 0; border:0; background:none; font:inherit; font-size:14px; font-weight:700; color:var(--tl-red); cursor:pointer;}
+.tl .tl-consent-more svg{width:14px; height:14px; transition:transform .18s ease;}
+.tl .tl-consent.is-open .tl-consent-more svg{transform:rotate(180deg);}
 .tl .tl-consent a{color:var(--tl-red); text-decoration:underline;}
 .tl .tl-consent .tl-req-star{color:var(--tl-red); margin-left:1px;}
 </style>
