@@ -64,8 +64,14 @@ export const prerender = false;
   <div class="tl-container">
     <h2 class="tl-h2">Two ways to <span class="tl-accent">move this forward</span></h2>
     <div class="tl-paths tl-section-body">
-      <div class="tl-path"><span class="tl-path-label">Option A</span><h3>Bring it to your pastor yourself</h3><p>Share what's above — the time, the families, the cost, the guarantee — and let your pastor weigh in directly. You know your church better than anyone at Trail Life does.</p></div>
-      <div class="tl-path"><span class="tl-path-label">Option B</span><h3>Let Trail Life make the ask</h3><p>Tell us about your church below, and a member of our team will reach out to walk your pastor through it — the same conversation, just coming from us instead of you.</p></div>
+      <div class="tl-path is-choice" data-choice><span class="tl-path-label">Option A</span><h3><button class="tl-path-hit" type="button" id="option-a" aria-expanded="false" aria-controls="option-a-share">Bring it to your pastor yourself</button></h3><p>Share what's above — the time, the families, the cost, the guarantee — and let your pastor weigh in directly. You know your church better than anyone at Trail Life does.</p><span class="tl-path-cue" aria-hidden="true">Get the link to share</span>
+        <div class="tl-path-share" id="option-a-share" hidden>
+          <p>Simply share this link with your pastor and church leaders. They can review everything and sign up right there.</p>
+          <a class="tl-path-url" href="https://www.ascendsmartly.com/clients/trail-life/pastor" target="_blank" rel="noopener">https://www.ascendsmartly.com/clients/trail-life/pastor</a>
+          <button class="tl-btn tl-path-copy" type="button" data-copy="https://www.ascendsmartly.com/clients/trail-life/pastor">Copy the link</button>
+          <span class="tl-path-status" role="status"></span>
+        </div></div>
+      <div class="tl-path is-choice" data-choice><span class="tl-path-label">Option B</span><h3><a class="tl-path-hit" id="option-b" href="#start">Let Trail Life make the ask</a></h3><p>Tell us about your church below, and a member of our team will reach out to walk your pastor through it — the same conversation, just coming from us instead of you.</p><span class="tl-path-cue" aria-hidden="true">Fill out the form</span></div>
     </div>
   </div>
 </section>
@@ -94,4 +100,30 @@ export const prerender = false;
   </div>
 </section>
 </main>
+<script is:inline>
+(function () {
+  var a = document.getElementById('option-a'), b = document.getElementById('option-b');
+  var cardA = a.closest('[data-choice]'), cardB = b.closest('[data-choice]');
+  var share = document.getElementById('option-a-share');
+  function choose(card) {
+    cardA.classList.toggle('is-selected', card === cardA);
+    cardB.classList.toggle('is-selected', card === cardB);
+    share.hidden = card !== cardA;
+    a.setAttribute('aria-expanded', String(card === cardA));
+  }
+  a.addEventListener('click', function () { choose(cardA.classList.contains('is-selected') ? null : cardA); });
+  // tl.js scrolls to the form for any "#" link. Closing Option A first keeps the scroll target right.
+  b.addEventListener('click', function () { choose(cardB); });
+  var copy = share.querySelector('[data-copy]'), status = share.querySelector('.tl-path-status');
+  copy.addEventListener('click', function () {
+    function manual() {
+      var r = document.createRange(); r.selectNodeContents(share.querySelector('.tl-path-url'));
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      status.textContent = 'Link selected. Copy it from here.';
+    }
+    if (!navigator.clipboard) return manual();
+    navigator.clipboard.writeText(copy.getAttribute('data-copy')).then(function () { status.textContent = 'Link copied.'; }, manual);
+  });
+})();
+</script>
 </TrailLifeLayout>
