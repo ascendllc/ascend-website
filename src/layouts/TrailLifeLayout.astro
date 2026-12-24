@@ -41,11 +41,13 @@ html,body{margin:0;background:#F5EEE3;}
 @media (prefers-reduced-motion:reduce){ .tl .tl-hub-card:hover{transform:none;} }
 /* Checklist resource buttons, shown as working links. */
 .tl .tl-check-body .tl-check-link{margin-top:14px; padding:14px 24px; font-size:14px;}
-/* Parent page: Option A always shows the link to share. Option B is a clickable card; its title's ::after covers it. */
+/* Parent page: both options are plain, and turn red on hover or click. Only one is red at a time. Option B's title ::after covers its card. */
 .tl .tl-path.is-choice{position:relative; transition:border-color .15s ease, box-shadow .15s ease;}
-.tl .tl-path.is-choice:hover{border-color:var(--tl-red);}
-.tl .tl-path.is-selected{border-color:var(--tl-red); box-shadow:0 0 0 2px var(--tl-red);}
-.tl .tl-path.is-selected .tl-path-label{background:var(--tl-red);}
+.tl .tl-path.is-choice .tl-path-label{transition:background-color .15s ease;}
+.tl .tl-path.is-choice:hover, .tl .tl-path.is-selected{border-color:var(--tl-red); box-shadow:0 0 0 2px var(--tl-red);}
+.tl .tl-path.is-choice:hover .tl-path-label, .tl .tl-path.is-selected .tl-path-label{background:var(--tl-red);}
+.tl .tl-paths:has(.is-choice:hover) .is-selected:not(:hover){border-color:var(--tl-line); box-shadow:none;}
+.tl .tl-paths:has(.is-choice:hover) .is-selected:not(:hover) .tl-path-label{background:var(--tl-brown);}
 .tl .tl-path-hit{font:inherit; letter-spacing:inherit; text-transform:inherit; text-align:left; text-decoration:none; color:inherit; background:none; border:0; padding:0; cursor:pointer;}
 .tl .tl-path-hit::after{content:""; position:absolute; inset:0; border-radius:6px;}
 .tl .tl-path-hit:focus-visible{outline:none;}

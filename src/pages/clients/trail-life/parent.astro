@@ -64,7 +64,7 @@ export const prerender = false;
   <div class="tl-container">
     <h2 class="tl-h2">Two ways to <span class="tl-accent">move this forward</span></h2>
     <div class="tl-paths tl-section-body">
-      <div class="tl-path is-selected"><span class="tl-path-label">Option A</span><h3>Bring it to your pastor yourself</h3><p>You know your church best. Share the pastor page with your church leaders so they can review it and sign up.</p>
+      <div class="tl-path is-choice"><span class="tl-path-label">Option A</span><h3>Bring it to your pastor yourself</h3><p>You know your church best. Share the pastor page with your church leaders so they can review it and sign up.</p>
         <div class="tl-path-share">
           <a class="tl-path-url" href="https://www.ascendsmartly.com/clients/trail-life/pastor" target="_blank" rel="noopener">https://www.ascendsmartly.com/clients/trail-life/pastor</a>
           <button class="tl-btn tl-path-copy" type="button" data-copy="https://www.ascendsmartly.com/clients/trail-life/pastor">Copy the link</button>
@@ -101,6 +101,13 @@ export const prerender = false;
 </main>
 <script is:inline>
 (function () {
+  // The option last clicked stays red.
+  var cards = document.querySelectorAll('.tl-path.is-choice');
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      cards.forEach(function (c) { c.classList.toggle('is-selected', c === card); });
+    });
+  });
   var share = document.querySelector('.tl-path-share');
   var copy = share.querySelector('[data-copy]'), status = share.querySelector('.tl-path-status');
   copy.addEventListener('click', function () {
