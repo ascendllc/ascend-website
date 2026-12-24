@@ -1,6 +1,7 @@
 ---
 // Trail Life client preview: ported from the handoff reference (parent.html). Rendered on request so the login in src/middleware.ts guards it.
 import TrailLifeLayout from "../../../layouts/TrailLifeLayout.astro";
+import TrailLifeConsent from "../../../components/TrailLifeConsent.astro";
 import { PROPOSED } from "../../../data/trail-life-preview";
 export const prerender = false;
 ---
@@ -86,6 +87,7 @@ export const prerender = false;
     </div>
     <div class="tl-field"><label for="parent-email">Email</label><input id="parent-email" name="email" type="email" autocomplete="email" required></div>
     <div class="tl-field"><label for="parent-phone">Phone number</label><input id="parent-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+    <TrailLifeConsent id="parent-consent" />
     <button class="tl-btn is-block" type="submit">Connect Me With a Church Conversation</button>
     <p class="tl-form-note">We'll reach out to you first — nothing happens with your church without you.</p>
   </form>

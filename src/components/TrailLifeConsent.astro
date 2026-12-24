@@ -1,0 +1,12 @@
+---
+/**
+ * Required calls-and-texts consent for the Trail Life preview forms. The wording and links are copied word for
+ * word from the form on traillifeusa.com/start-a-troop/ (December 2026). It is their legal text: do not edit it.
+ */
+interface Props {
+	id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="tl-consent"><input id={id} name="smsConsent" type="checkbox" required><label for={id}>Trail Life USA does not sell, rent, share, or transfer your phone number or any associated personal information to third parties for their marketing or promotional purposes. Your information is used solely to communicate with you about Trail Life USA and the purposes you have consented to. By checking this box and submitting this form, I agree to receive calls and text messages from Trail Life USA, including informational, transactional, appointment-setting, and marketing communications related to Trail Life USA, starting a Troop, membership, events, products, and services. I understand these calls and messages may be sent using automated technology, an automatic telephone dialing system, prerecorded messages, artificial voice, or AI-generated voice. I authorize Trail Life USA to contact me at the phone number I provided, and I certify that the number is my contact number and that I am permitted to receive calls and text messages at that number. Message and call frequency may vary. Message and data rates may apply. Reply STOP to unsubscribe from text messages or HELP for help. I understand I may revoke consent at any time through any reasonable method. Consent is not a condition of any purchase, membership, donation, or starting a Troop. By submitting this form, I also agree to Trail Life USA’s <a href="https://info.traillifeusa.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://info.traillifeusa.com/terms-of-use" target="_blank" rel="noopener">Terms of Service</a>. Trail Life USA does not sell or share personal information for third-party marketing purposes.<span class="tl-req-star">*</span></label></div>
